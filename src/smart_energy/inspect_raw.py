@@ -1,27 +1,53 @@
 import logging
+from pathlib import Path                                   # 🆕
 import pandas as pd
 from smart_energy.config import RAW_DATA_DIR
 from smart_energy.logging_setup import setup_logging
 
-logger = logging.getLogger(__name__)   # one named logger per module
+logger = logging.getLogger(__name__)
 
-def main() -> None:
+TOTAL_POWER_COL = "P. Ativa Fund+Harm"                     # 🆕
+EXPECTED_COLUMNS = {"Data", TOTAL_POWER_COL, "P. Ativa Fund+Harm A",
+                    "P. Ativa Fund+Harm B", "P. Ativa Fund+Harm C"}   # 🆕
+
+class SchemaError(Exception):                              # 🆕
+    """An ISSO export doesn't have the expected columns."""
+
+def read_export(path: Path) -> pd.DataFrame:               # 🆕
+    df = pd.read_csv(path, encoding="utf-8-sig")
+    missing = EXPECTED_COLUMNS - set(df.columns)
+    if missing:
+        raise SchemaError(f"missing columns {sorted(missing)}")
+    return df
+
+def main(folder: Path = RAW_DATA_DIR) -> None:             # 🆕 folder is now a parameter
     setup_logging()
-    files = sorted(RAW_DATA_DIR.glob("*.csv"))
-    logger.info("Found %d CSV files in %s", len(files), RAW_DATA_DIR)
+    files = sorted(folder.glob("*.csv"))
+    logger.info("Found %d CSV files in %s", len(files), folder)
+    # TODO A: if there are no files, log CRITICAL and raise SystemExit(1)
+    if not files:
+        logger.critical("No CSV files found in %s", folder)
+        raise SystemExit(1)
+
+    failed = []                                            # 🆕
     for path in files:
-        df = pd.read_csv(path, encoding="utf-8-sig")
-        
-        # TODO 1: log INFO with the file name and its number of rows
+        try:                                               # 🆕
+            df = read_export(path)
+        except (SchemaError, pd.errors.EmptyDataError) as exc:
+            logger.error("Skipping %s: %s", path.name, exc)
+            failed.append(path.name)
+            continue
+
         logger.info("Loaded %s with %d rows", path.name, len(df))
-        
-        # TODO 2: count rows where the "P. Ativa Fund+Harm" column is empty
-        empty_count = int(df["P. Ativa Fund+Harm"].isna().sum())
-        
-        # TODO 3: if that count > 0, log a WARNING with the file name and the count
+        empty_count = int(df[TOTAL_POWER_COL].isna().sum())
         if empty_count > 0:
-            logger.warning("%s has %d rows with empty 'P. Ativa Fund+Harm'", path.name, empty_count)
-            
+            logger.warning("%s has %d outage marker rows", path.name, empty_count)
+
+    # TODO B: if `failed` is not empty, log ERROR listing the files, then raise SystemExit(1)
+    if failed:
+        logger.error("Failed to load %d file(s): %s", len(failed), ", ".join(failed))
+        raise SystemExit(1)
+    
     logger.info("Inspection finished")
 
 if __name__ == "__main__":
