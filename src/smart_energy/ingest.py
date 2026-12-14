@@ -17,10 +17,22 @@ COLUMN_MAP = {
 }
 
 POWER_COLUMNS = [name for name in COLUMN_MAP.values() if name != "ts"]
+TS_FORMAT = "%d/%m/%Y %H:%M:%S"
+LOCAL_TZ = "America/Sao_Paulo"
 
 
 class SchemaError(Exception):
     """Raised when an export is missing expected columns."""
+
+
+def parse_timestamps(df: pd.DataFrame) -> pd.DataFrame:
+    """Turn the text 'ts' column into a tz-aware datetime in local Brazil time."""
+    df = df.copy()
+
+    df["ts"] = pd.to_datetime(df["ts"], format=TS_FORMAT)
+
+    df["ts"] = df["ts"].dt.tz_localize(LOCAL_TZ, ambiguous="raise", nonexistent="raise")
+    return df
 
 
 def read_export(path: Path) -> pd.DataFrame:
@@ -37,6 +49,8 @@ def read_export(path: Path) -> pd.DataFrame:
 
     for col in POWER_COLUMNS:
         df[col] = pd.to_numeric(df[col], errors="coerce")
+
+    df = parse_timestamps(df)
 
     df["source_file"] = path.name
 
