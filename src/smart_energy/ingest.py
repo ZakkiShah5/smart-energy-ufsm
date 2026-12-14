@@ -1,0 +1,45 @@
+"""Read ISSO WHITE BOX CSV exports into a standard DataFrame."""
+
+import logging
+from pathlib import Path
+
+import pandas as pd
+
+logger = logging.getLogger(__name__)
+
+
+COLUMN_MAP = {
+    "Data": "ts",
+    "P. Ativa Fund+Harm": "active_power_total_w",
+    "P. Ativa Fund+Harm A": "active_power_phase_a_w",
+    "P. Ativa Fund+Harm B": "active_power_phase_b_w",
+    "P. Ativa Fund+Harm C": "active_power_phase_c_w",
+}
+
+POWER_COLUMNS = [name for name in COLUMN_MAP.values() if name != "ts"]
+
+
+class SchemaError(Exception):
+    """Raised when an export is missing expected columns."""
+
+
+def read_export(path: Path) -> pd.DataFrame:
+    """Read one ISSO export and return it with standard column names."""
+    df = pd.read_csv(path, encoding="utf-8-sig", dtype=str)
+
+    missing = set(COLUMN_MAP) - set(df.columns)
+
+    if missing:
+        raise SchemaError(f"{path.name}: missing columns {sorted(missing)}")
+
+    df = df[list(COLUMN_MAP)]
+    df = df.rename(columns=COLUMN_MAP)
+
+    for col in POWER_COLUMNS:
+        df[col] = pd.to_numeric(df[col], errors="coerce")
+
+    df["source_file"] = path.name
+
+    logger.info("Read %s, %d rows", path.name, len(df))
+
+    return df

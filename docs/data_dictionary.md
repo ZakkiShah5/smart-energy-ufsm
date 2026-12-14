@@ -1,4 +1,3 @@
-
 # Data dictionary: ISSO WHITE BOX export (meter "Energia V2 Consumo - Geral", CCNE Annex C)
 
 ## Source
@@ -11,13 +10,13 @@
 
 ## Columns
 
-| Source name                  | Standard name        | Type               | Unit | Nullable (raw) | Meaning                                                                                               |
-| ---------------------------- | -------------------- | ------------------ | ---- | -------------- | ----------------------------------------------------------------------------------------------------- |
-| Data                         | ts                   | datetime, tz-aware | n/a  | no             | Local time America/Sao_Paulo, format dd/mm/yyyy HH:MM:SS. Assumed instantaneous sample at HH:00 (A1). |
-| P. Ativa Fund+Harm           | active_power_total_w | float              | W    | yes            | Net active power of the whole building (fundamental + harmonics). Negative = solar export.            |
-| <exact phase A name></exact> | active_power_a_w     | float              | W    | yes            | Active power on phase A                                                                               |
-| <exact phase B name></exact> | active_power_b_w     | float              | W    | yes            | Active power on phase B                                                                               |
-| <exact phase C name></exact> | active_power_c_w     | float              | W    | yes            | Active power on phase C                                                                               |
+| Source name                                      | Standard name        | Type               | Unit | Nullable (raw) | Meaning                                                                                               |
+| ------------------------------------------------ | -------------------- | ------------------ | ---- | -------------- | ----------------------------------------------------------------------------------------------------- |
+| Data                                             | ts                   | datetime, tz-aware | n/a  | no             | Local time America/Sao_Paulo, format dd/mm/yyyy HH:MM:SS. Assumed instantaneous sample at HH:00 (A1). |
+| P. Ativa Fund+Harm                               | active_power_total_w | float              | W    | yes            | Net active power of the whole building (fundamental + harmonics). Negative = solar export.            |
+| P. Ativa Fund+Harm A<exact phase A name></exact> | active_power_a_w     | float              | W    | yes            | Active power on phase A                                                                               |
+| P. Ativa Fund+Harm B<exact phase B name></exact> | active_power_b_w     | float              | W    | yes            | Active power on phase B                                                                               |
+| P. Ativa Fund+Harm C<exact phase C name></exact> | active_power_c_w     | float              | W    | yes            | Active power on phase C                                                                               |
 
 Rule: active_power_a_w + active_power_b_w + active_power_c_w = active_power_total_w (checked, holds).
 
