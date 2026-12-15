@@ -6,6 +6,8 @@ import pandas as pd
 from smart_energy.config import RAW_DATA_DIR
 from smart_energy.logging_setup import setup_logging
 
+import utils.transport
+import utils.session
 logger = logging.getLogger(__name__)
 
 TOTAL_POWER_COL = "P. Ativa Fund+Harm"  # 🆕
