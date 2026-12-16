@@ -4,6 +4,8 @@ from smart_energy.config import RAW_DATA_DIR
 from smart_energy.ingest import SchemaError, load_all
 from smart_energy.logging_setup import setup_logging
 
+import utils.transport
+import utils.session
 logger = logging.getLogger(__name__)
 
 
